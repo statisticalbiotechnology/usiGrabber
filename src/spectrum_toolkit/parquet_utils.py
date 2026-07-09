@@ -101,6 +101,8 @@ def write_batch_parquet(enriched_psms: list[EnrichedPSM], output_dir: Path, file
             pa.field("peptide_sequence", pa.string(), nullable=True),
             pa.field("mz_array", pa.list_(pa.float64()), nullable=False),
             pa.field("intensity_array", pa.list_(pa.float64()), nullable=False),
+            pa.field("ms_level", pa.int32(), nullable=True),
+            pa.field("scan_filter", pa.string(), nullable=True),
         ]
     )
 

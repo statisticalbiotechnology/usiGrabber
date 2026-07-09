@@ -112,6 +112,10 @@ class EnrichedPSM(PSMWithModifications):
     mz_array: list[float]
     intensity_array: list[float]
 
+    # Scan metadata from ThermoRawFileParser, when available.
+    ms_level: int | None = None
+    scan_filter: str | None = None
+
     def model_post_init(self, __context: Any) -> None:
         """Validate both modification and spectrum arrays."""
         # Call parent validation

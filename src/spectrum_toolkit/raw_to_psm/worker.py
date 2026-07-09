@@ -124,6 +124,27 @@ def extract_spectra_with_parser(
     return spectrum_dicts
 
 
+def extract_scan_metadata(attributes: list) -> tuple[int | None, str | None]:
+    """Extract scan metadata from ThermoRawFileParser attributes."""
+    ms_level = None
+    scan_filter = None
+
+    for attr in attributes:
+        if not isinstance(attr, dict):
+            continue
+        accession = attr.get("accession")
+        if accession == "MS:1000511":
+            try:
+                ms_level = int(attr.get("value"))
+            except (TypeError, ValueError):
+                ms_level = None
+        elif accession == "MS:1000512":
+            value = attr.get("value")
+            scan_filter = str(value) if value is not None else None
+
+    return ms_level, scan_filter
+
+
 def write_charge_mismatch(
     charge_mismatch_file: Path,
     psm_id: str,
@@ -217,9 +238,10 @@ def extract_and_export(
             logger.warning(f"No PSM found for scan {scan_number}")
             continue
 
-        # Extract charge state from spectrum attributes
+        # Extract scan metadata from spectrum attributes
         spectrum_attributes = spectrum_row.get("attributes") or []
         spectrum_charge = extract_charge_state_from_attributes(spectrum_attributes)
+        ms_level, scan_filter = extract_scan_metadata(spectrum_attributes)
 
         # Create EnrichedPSM for each matching PSM
         for _, psm_row in matching_psms.iterrows():
@@ -269,6 +291,8 @@ def extract_and_export(
                     peptide_sequence=psm_dict["peptide_sequence"],
                     mz_array=spectrum_row["mzs"].tolist(),
                     intensity_array=spectrum_row["intensities"].tolist(),
+                    ms_level=ms_level,
+                    scan_filter=scan_filter,
                 )
                 enriched_psms.append(enriched_psm)
             except ChargeMismatchError:
