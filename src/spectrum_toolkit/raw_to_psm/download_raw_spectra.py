@@ -300,7 +300,10 @@ def data_generator(
         df = read_psm_data(input_file)
         df_aggregated = df.groupby("psm_id", as_index=False).first()
         df_aggregated = df_aggregated.sort_values(by=["project_accession", "ms_run"])
-        df_aggregated.to_csv(aggregated_sorted_file, index=False)
+        if aggregated_sorted_file.suffix.lower() == ".parquet":
+            df_aggregated.to_parquet(aggregated_sorted_file, index=False)
+        else:
+            df_aggregated.to_csv(aggregated_sorted_file, index=False)
         logger.info(f"Saved aggregated/sorted file to '{aggregated_sorted_file}'")
 
     if limit:
